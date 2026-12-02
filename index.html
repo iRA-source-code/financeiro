@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financeiro — Base Contínua</title>
+  <style>
+    :root {
+      --azul: #4472c4;
+      --azul-escuro: #2f5597;
+      --verde: #70ad47;
+      --vermelho: #e03131;
+      --fundo: #f1f5f9;
+      --card: #ffffff;
+      --borda: #cbd5e1;
+      --texto: #0f172a;
+      --mudo: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2f5597);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.2px;
+    }
+
+    .acoes-topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .abas {
+      background: #e2e8f0;
+      padding: 10px 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .aba-btn {
+      background: #cbd5e1;
+      color: #334155;
+      border-radius: 10px 10px 0 0;
+      padding: 9px 18px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .aba-btn:hover {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .aba-btn.ativa {
+      background: var(--card);
+      color: #1e3a8a;
+      border: 1px solid var(--borda);
+      border-bottom: 1px solid var(--card);
+      margin-bottom: -1px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--borda);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: var(--azul-escuro); }
+    button.secundario { background: #fff; color: var(--texto); border: 1px solid #cbd5e1; }
+    button.secundario:hover { background: #f8fafc; }
+    button.perigo { background: var(--vermelho); padding: 5px 9px; font-size: 0.85rem; }
+
+    .container {
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+    }
+
+    .secao-aba { display: none; }
+    .secao-aba.ativa { display: block; }
+
+    .resumo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-resumo {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-resumo small { color: var(--mudo); display: block; font-size: 0.82rem; font-weight: 600; }
+    .card-resumo strong { font-size: 1.25rem; display: block; margin-top: 5px; }
+    .entrada-cor { color: #15803d; }
+    .saida-cor { color: #dc2626; }
+
+    .painel {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .painel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #1e3a8a;
+    }
+
+    .form-grid, .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--mudo);
+    }
+
+    .campo input, .campo select {
+      width: 100%;
+      background: #fff;
+    }
+
+    .tabela-wrap {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th.col-dia, th.col-cat {
+      background: var(--azul);
+      color: #fff;
+      text-align: center;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    th.col-desc {
+      background: var(--azul);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    th.col-ent {
+      background: var(--verde);
+      color: #fff;
+      text-align: center;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    th.col-sai {
+      background: #e03131;
+      color: #fff;
+      text-align: center;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    th.col-acao {
+      background: #334155;
+      color: #fff;
+      text-align: center;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      width: 72px;
+    }
+
+    td {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.94rem;
+      white-space: nowrap;
+    }
+
+    td.col-desc-td {
+      white-space: normal;
+      min-width: 220px;
+    }
+
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    tr.total-row td {
+      font-weight: 700;
+      background: #eef2ff;
+      color: #1e293b;
+      border-top: 2px solid #94a3b8;
+    }
+
+    /* Visual moderno inspirado na tabela mensal de Economias */
+    .eco-modern-table {
+      min-width: 760px;
+    }
+
+    .eco-modern-table thead th {
+      background: linear-gradient(180deg, #4b6cb7, #3b5998);
+      color: #fff;
+      font-weight: 600;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      font-size: 0.93rem;
+    }
+
+    .eco-modern-table tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    .eco-modern-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .eco-modern-table tbody td {
+      padding: 9px 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .eco-mes-cell {
+      font-weight: 700;
+      color: #1e293b;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    .eco-total-row td {
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1) !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+      border-top: 2px solid #64748b !important;
+      padding: 10px 12px !important;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .st-meta {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .st-falta {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .st-sem {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .st-patrimonio-ok {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .st-patrimonio-neg {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Estilos específicos do Dashboard */
+    .dash-titulo-banner {
+      background: #ececf4;
+      color: #435e91;
+      text-align: center;
+      font-size: 1.65rem;
+      font-weight: bold;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #bfc6d8;
+      margin-bottom: 12px;
+    }
+
+    .dash-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: #ececf4;
+      border: 1px solid #8c96b0;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kpi-box.destaque {
+      background: #435e91;
+      color: #fff;
+    }
+
+    .kpi-box small {
+      display: block;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .kpi-box strong {
+      font-size: 1.45rem;
+      display: block;
+    }
+
+    .dash-linha-graficos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grafico-card {
+      background: #ececf4;
+      border: 1px solid #8c96b0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .grafico-card h3 {
+      margin: 0 0 10px;
+      text-align: center;
+      font-size: 1.05rem;
+      color: #191919;
+    }
+
+    .pizza-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .legenda-pizza {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cor-quadrado {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .dash-inferior {
+      display: grid;
+      grid-template-columns: minmax(280px, 380px) 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .dash-inferior {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .painel-eco-box {
+      background: #ececf4;
+      border: 1px solid #8c96b0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .painel-eco-topo {
+      background: #435e91;
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+      padding: 8px;
+      font-size: 1rem;
+    }
+
+    .painel-eco-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .painel-eco-cel {
+      padding: 10px 8px;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .painel-eco-cel small {
+      display: block;
+      font-size: 0.8rem;
+      color: #595966;
+      margin-bottom: 4px;
+    }
+
+    .painel-eco-cel strong {
+      font-size: 1.05rem;
+    }
+
+    .painel-eco-status {
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #26334c;
+    }
+
+    .rodape-info {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--mudo);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Financeiro — Base Contínua</h1>
+    <div class="acoes-topo">
+      <button class="secundario" onclick="exportarJSON()">Exportar Backup (.json)</button>
+      <button class="secundario" onclick="document.getElementById('inputJSON').click()">Importar Backup (.json)</button>
+      <input type="file" id="inputJSON" accept=".json" style="display:none" onchange="importarJSON(event)" />
+    </div>
+  </header>
+
+  <nav class="abas">
+    <button type="button" class="aba-btn ativa" data-aba="lancamentos" onclick="trocarAba('lancamentos')">Lançamentos</button>
+    <button type="button" class="aba-btn" data-aba="dashboard" onclick="trocarAba('dashboard')">Dashboard</button>
+    <button type="button" class="aba-btn" data-aba="economias" onclick="trocarAba('economias')">Economias</button>
+    <button type="button" class="aba-btn" data-aba="vendas" onclick="trocarAba('vendas')">Vendas</button>
+  </nav>
+
+  <div class="container">
+    <!-- ABA 1: LANÇAMENTOS -->
+    <section id="aba-lancamentos" class="secao-aba ativa">
+      <div class="resumo-grid">
+        <div class="card-resumo">
+          <small>Total Entradas (filtro atual)</small>
+          <strong id="lancEntradas" class="entrada-cor">R$ 0,00</strong>
+        </div>
+        <div class="card-resumo">
+          <small>Total Saídas (filtro atual)</small>
+          <strong id="lancSaidas" class="saida-cor">R$ 0,00</strong>
+        </div>
+        <div class="card-resumo">
+          <small>Resultado (Entradas − Saídas)</small>
+          <strong id="lancResultado">R$ 0,00</strong>
+        </div>
+        <div class="card-resumo">
+          <small>Registos exibidos</small>
+          <strong id="lancQtd">0</strong>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Novo Lançamento</h2>
+        <form class="form-grid" onsubmit="adicionarLancamento(event)">
+          <div class="campo">
+            <label for="lancAno">Ano</label>
+            <input type="number" id="lancAno" value="2026" min="2000" max="2100" required />
+          </div>
+          <div class="campo">
+            <label for="lancMes">Mês</label>
+            <select id="lancMes" required>
+              <option value="1">1 — Janeiro</option><option value="2">2 — Fevereiro</option><option value="3">3 — Março</option>
+              <option value="4">4 — Abril</option><option value="5">5 — Maio</option><option value="6">6 — Junho</option>
+              <option value="7">7 — Julho</option><option value="8">8 — Agosto</option><option value="9">9 — Setembro</option>
+              <option value="10">10 — Outubro</option><option value="11">11 — Novembro</option><option value="12" selected>12 — Dezembro</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="lancDia">DIA (ex.: 2 ou 01/04)</label>
+            <input type="text" id="lancDia" placeholder="Ex.: 2" required />
+          </div>
+          <div class="campo">
+            <label for="lancCategoria">CATEGORIA</label>
+            <select id="lancCategoria" required></select>
+          </div>
+          <div class="campo">
+            <label for="lancDescricao">DESCRIÇÃO</label>
+            <input type="text" id="lancDescricao" placeholder="Ex.: padaria, mercado..." />
+          </div>
+          <div class="campo">
+            <label for="lancEntrada">ENTRADA (R$)</label>
+            <input type="text" id="lancEntrada" placeholder="0,00" />
+          </div>
+          <div class="campo">
+            <label for="lancSaida">SAIDA (R$)</label>
+            <input type="text" id="lancSaida" placeholder="0,00" />
+          </div>
+          <div class="campo">
+            <button type="submit">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="painel">
+        <h2>Filtros</h2>
+        <div class="filtros-grid">
+          <div class="campo">
+            <label for="fLancAno">Ano</label>
+            <select id="fLancAno" onchange="renderLancamentos()"><option value="TODOS">Todos os anos</option></select>
+          </div>
+          <div class="campo">
+            <label for="fLancMes">Mês</label>
+            <select id="fLancMes" onchange="renderLancamentos()">
+              <option value="TODOS">Todos os meses</option>
+              <option value="1">1 (Jan)</option><option value="2">2 (Fev)</option><option value="3">3 (Mar)</option>
+              <option value="4">4 (Abr)</option><option value="5">5 (Mai)</option><option value="6">6 (Jun)</option>
+              <option value="7">7 (Jul)</option><option value="8">8 (Ago)</option><option value="9">9 (Set)</option>
+              <option value="10">10 (Out)</option><option value="11">11 (Nov)</option><option value="12">12 (Dez)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="fLancDia">DIA exato</label>
+            <input type="text" id="fLancDia" placeholder="Ex.: 5 ou 01/04" oninput="renderLancamentos()" />
+          </div>
+          <div class="campo">
+            <label for="fLancCat">Categoria</label>
+            <select id="fLancCat" onchange="renderLancamentos()"><option value="TODAS">Todas</option></select>
+          </div>
+          <div class="campo">
+            <label for="fLancBusca">Descrição</label>
+            <input type="text" id="fLancBusca" placeholder="Ex.: righi..." oninput="renderLancamentos()" />
+          </div>
+          <div class="campo">
+            <button type="button" class="secundario" onclick="limparFiltrosLanc()" style="width:100%">Limpar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-dia">DIA</th>
+              <th class="col-cat">CATEGORIA</th>
+              <th class="col-desc">DESCRIÇÃO</th>
+              <th class="col-ent">ENTRADA</th>
+              <th class="col-sai">SAIDA</th>
+              <th class="col-acao">Apagar</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyLanc"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="3">TOTAL DO FILTRO</td>
+              <td id="rodapeLancEnt" class="num entrada-cor">R$ 0,00</td>
+              <td id="rodapeLancSai" class="num saida-cor">R$ 0,00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 2: DASHBOARD -->
+    <section id="aba-dashboard" class="secao-aba">
+      <div class="painel">
+        <h2>Filtro do Dashboard</h2>
+        <div class="filtros-grid">
+          <div class="campo">
+            <label for="dashAno">Ano</label>
+            <select id="dashAno" onchange="renderDashboard()"><option value="TODOS">Todos os anos</option></select>
+          </div>
+          <div class="campo">
+            <label for="dashMes">Mês</label>
+            <select id="dashMes" onchange="renderDashboard()">
+              <option value="TODOS">Todos os meses</option>
+              <option value="1">1 (Jan)</option><option value="2">2 (Fev)</option><option value="3">3 (Mar)</option>
+              <option value="4">4 (Abr)</option><option value="5">5 (Mai)</option><option value="6">6 (Jun)</option>
+              <option value="7">7 (Jul)</option><option value="8">8 (Ago)</option><option value="9">9 (Set)</option>
+              <option value="10">10 (Out)</option><option value="11">11 (Nov)</option><option value="12">12 (Dez)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-titulo-banner">Dashboard Financeiro</div>
+
+      <div class="dash-kpis">
+        <div class="kpi-box">
+          <small>Renda Total</small>
+          <strong id="dashRenda" style="color:#435e91">R$ 0,00</strong>
+        </div>
+        <div class="kpi-box">
+          <small>Despesas Totais</small>
+          <strong id="dashDespesas" style="color:#435e91">R$ 0,00</strong>
+        </div>
+        <div class="kpi-box destaque">
+          <small>Resultado Líquido</small>
+          <strong id="dashResultado">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="dash-linha-graficos">
+        <div class="grafico-card">
+          <h3>Receitas vs Despesas</h3>
+          <div id="graficoLinha"></div>
+        </div>
+
+        <div class="grafico-card">
+          <h3>Despesas por Categoria</h3>
+          <div id="graficoPizza"></div>
+        </div>
+      </div>
+
+      <div class="dash-inferior">
+        <div class="painel-eco-box">
+          <div class="painel-eco-topo">📈 Painel de Economias &amp; Investimentos</div>
+          <div class="painel-eco-grid">
+            <div class="painel-eco-cel">
+              <small>Saldo Anterior / Banco</small>
+              <strong id="dashEcoAnterior" style="color:#1c7226">R$ 0,00</strong>
+            </div>
+            <div class="painel-eco-cel" style="border-right:none">
+              <small>Saldo Consolidado</small>
+              <strong id="dashEcoConsolidado" style="color:#26334c">R$ 0,00</strong>
+            </div>
+            <div class="painel-eco-cel" style="border-bottom:none">
+              <small>Total Aportado</small>
+              <strong id="dashEcoAportado" style="color:#267f33">R$ 0,00</strong>
+            </div>
+            <div class="painel-eco-cel" style="border-right:none;border-bottom:none">
+              <small>Total Resgatado</small>
+              <strong id="dashEcoResgatado" style="color:#b22626">R$ 0,00</strong>
+            </div>
+          </div>
+          <div class="painel-eco-status" id="dashEcoStatus">Status de Desempenho</div>
+        </div>
+
+        <div class="grafico-card">
+          <h3>Evolução de Economias: Aportes vs Resgates</h3>
+          <div id="graficoBarrasEco"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ECONOMIAS -->
+    <section id="aba-economias" class="secao-aba">
+      <div class="painel">
+        <h2>Filtro de Economias</h2>
+        <div class="filtros-grid">
+          <div class="campo">
+            <label for="fEcoAno">Ano</label>
+            <select id="fEcoAno" onchange="renderEconomias()"><option value="TODOS">Todos os anos</option></select>
+          </div>
+          <div class="campo">
+            <label for="ecoMetaMensal">Meta Mensal de Aporte (R$)</label>
+            <input type="text" id="ecoMetaMensal" value="500,00" oninput="renderEconomias()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quadro Mensal Estilo Planilha Modernizado -->
+      <div class="tabela-wrap">
+        <table class="eco-modern-table">
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Aportes</th>
+              <th>Resgates/Saídas</th>
+              <th>Saldo Anterior / Banco</th>
+              <th>Saldo Acumulado</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEcoMensal"></tbody>
+          <tfoot id="tfootEcoMensal"></tfoot>
+        </table>
+      </div>
+
+      <!-- Formulário para adicionar novos aportes/resgates -->
+      <div class="painel">
+        <h2>Novo Aporte / Resgate</h2>
+        <form class="form-grid" onsubmit="adicionarEconomia(event)">
+          <div class="campo">
+            <label for="ecoAno">Ano</label>
+            <input type="number" id="ecoAno" value="2026" min="2000" max="2100" required />
+          </div>
+          <div class="campo">
+            <label for="ecoMes">Mês</label>
+            <select id="ecoMes" required>
+              <option value="1">1 — JAN</option><option value="2">2 — FEV</option><option value="3">3 — MAR</option>
+              <option value="4">4 — ABRIL</option><option value="5">5 — MAIO</option><option value="6">6 — JUN</option>
+              <option value="7">7 — JUL</option><option value="8">8 — AGO</option><option value="9">9 — SET</option>
+              <option value="10">10 — OUT</option><option value="11">11 — NOV</option><option value="12" selected>12 — DEZ</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="ecoDia">DIA</label>
+            <input type="text" id="ecoDia" placeholder="Ex.: 10" required />
+          </div>
+          <div class="campo">
+            <label for="ecoTipo">TIPO / CAIXINHA</label>
+            <input type="text" id="ecoTipo" placeholder="Ex.: Fundo de emergência, C6" required />
+          </div>
+          <div class="campo">
+            <label for="ecoDesc">DESCRIÇÃO</label>
+            <input type="text" id="ecoDesc" placeholder="Ex.: aporte mensal, resgate" />
+          </div>
+          <div class="campo">
+            <label for="ecoAporte">APORTE (R$)</label>
+            <input type="text" id="ecoAporte" placeholder="0,00" />
+          </div>
+          <div class="campo">
+            <label for="ecoResgate">RESGATE (R$)</label>
+            <input type="text" id="ecoResgate" placeholder="0,00" />
+          </div>
+          <div class="campo">
+            <button type="submit">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista individual de lançamentos de economia para conferência/exclusão -->
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-dia">DIA</th>
+              <th class="col-cat">TIPO / CAIXINHA</th>
+              <th class="col-desc">DESCRIÇÃO</th>
+              <th class="col-ent">APORTE</th>
+              <th class="col-sai">RESGATE</th>
+              <th class="col-acao">Apagar</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEco"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 4: VENDAS -->
+    <section id="aba-vendas" class="secao-aba">
+      <div class="resumo-grid">
+        <div class="card-resumo">
+          <small>Total Vendas (filtro atual)</small>
+          <strong id="venTotal" class="entrada-cor">R$ 0,00</strong>
+        </div>
+        <div class="card-resumo">
+          <small>Quantidade de vendas</small>
+          <strong id="venQtd">0</strong>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Nova Venda</h2>
+        <form class="form-grid" onsubmit="adicionarVenda(event)">
+          <div class="campo">
+            <label for="venAno">Ano</label>
+            <input type="number" id="venAno" value="2026" min="2000" max="2100" required />
+          </div>
+          <div class="campo">
+            <label for="venMes">Mês</label>
+            <select id="venMes" required>
+              <option value="1">1 — Jan</option><option value="2">2 — Fev</option><option value="3">3 — Mar</option>
+              <option value="4">4 — Abr</option><option value="5">5 — Mai</option><option value="6">6 — Jun</option>
+              <option value="7">7 — Jul</option><option value="8">8 — Ago</option><option value="9">9 — Set</option>
+              <option value="10">10 — Out</option><option value="11">11 — Nov</option><option value="12" selected>12 — Dez</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="venDia">DIA</label>
+            <input type="text" id="venDia" placeholder="Ex.: 9" required />
+          </div>
+          <div class="campo">
+            <label for="venItem">ITEM / PRODUTO</label>
+            <input type="text" id="venItem" placeholder="Ex.: nintendo, violão..." required />
+          </div>
+          <div class="campo">
+            <label for="venDesc">DESCRIÇÃO / OBS</label>
+            <input type="text" id="venDesc" placeholder="Ex.: pagamento pix..." />
+          </div>
+          <div class="campo">
+            <label for="venValor">VALOR (R$)</label>
+            <input type="text" id="venValor" placeholder="0,00" required />
+          </div>
+          <div class="campo">
+            <button type="submit">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="painel">
+        <h2>Filtros de Vendas</h2>
+        <div class="filtros-grid">
+          <div class="campo">
+            <label for="fVenAno">Ano</label>
+            <select id="fVenAno" onchange="renderVendas()"><option value="TODOS">Todos os anos</option></select>
+          </div>
+          <div class="campo">
+            <label for="fVenMes">Mês</label>
+            <select id="fVenMes" onchange="renderVendas()">
+              <option value="TODOS">Todos os meses</option>
+              <option value="1">1 (Jan)</option><option value="2">2 (Fev)</option><option value="3">3 (Mar)</option>
+              <option value="4">4 (Abr)</option><option value="5">5 (Mai)</option><option value="6">6 (Jun)</option>
+              <option value="7">7 (Jul)</option><option value="8">8 (Ago)</option><option value="9">9 (Set)</option>
+              <option value="10">10 (Out)</option><option value="11">11 (Nov)</option><option value="12">12 (Dez)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="fVenDia">DIA</label>
+            <input type="text" id="fVenDia" placeholder="Ex.: 9" oninput="renderVendas()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-dia">DIA</th>
+              <th class="col-cat">ITEM / PRODUTO</th>
+              <th class="col-desc">DESCRIÇÃO / OBS</th>
+              <th class="col-ent">VALOR</th>
+              <th class="col-acao">Apagar</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyVen"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="rodape-info">
+      Tudo fica guardado automaticamente neste navegador e pode ser exportado/importado em backup (.json) a qualquer momento.
+    </div>
+  </div>
+
+  <script>
+    const CHAVE_STORAGE = "financeiro_completo_abas_v3";
+    const NOMES_MESES = ["", "JAN", "FEV", "MAR", "ABRIL", "MAIO", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+
+    const CATEGORIAS = [
+      "Salário", "Renda Extra", "Fundo de emergência", "Investimentos", "Resgate Fundo",
+      "Saldo Anterior", "Aluguel", "Energia", "Água", "Telefone",
+      "Armazém/Fruteira/Açougue", "Internet", "Gás", "Mercado", "Padaria",
+      "Marmitas", "Combustivel", "Reparos/Manutenção Veiculos", "Iptu", "Ipva",
+      "Taxas e Juros", "Cursos/Concursos/Renovações", "Quebra de Caixa", "Lanches",
+      "Compras On-line", "Essencial", "Vestuario", "Calçados", "Presente",
+      "Assinatura", "Cosmeticos", "Eventos", "Comprinhas", "Consulta Médica",
+      "Farmácia", "Veterinário", "Exames", "Animais/PetShoop", "Reparos Domesticos",
+      "Conserto de Bens", "Investimento em Bens", "Passagens", "Acomodações",
+      "Comida", "Lembrancinhas"
+    ];
+
+    const CORES_PIZZA = [
+      "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47",
+      "#4472c4", "#f4b183", "#c00000", "#00b050", "#7030a0"
+    ];
+
+    const ESTADO_INICIAL = {
+      lancamentos: [
+        { id: 1, ano: 2026, mes: 5, dia: "5", categoria: "Assinatura", descricao: "capcut", entrada: 0, saida: 39.90 },
+        { id: 2, ano: 2026, mes: 5, dia: "5", categoria: "Comprinhas", descricao: "compra freshoop 4/5", entrada: 0, saida: 100.98 },
+        { id: 3, ano: 2026, mes: 5, dia: "4", categoria: "Salário", descricao: "02/02 ira", entrada: 2100.00, saida: 0 },
+        { id: 4, ano: 2026, mes: 6, dia: "2", categoria: "Salário", descricao: "ira 1/2 magro :((", entrada: 1900.00, saida: 0 },
+        { id: 5, ano: 2026, mes: 6, dia: "6", categoria: "Mercado", descricao: "righi", entrada: 0, saida: 413.00 },
+        { id: 6, ano: 2026, mes: 7, dia: "6", categoria: "Aluguel", descricao: "maragato", entrada: 0, saida: 1270.00 },
+        { id: 7, ano: 2026, mes: 8, dia: "4", categoria: "Salário", descricao: "ira 1/2", entrada: 2000.00, saida: 0 },
+        { id: 8, ano: 2026, mes: 12, dia: "1", categoria: "Farmácia", descricao: "anti", entrada: 0, saida: 65.49 },
+        { id: 9, ano: 2026, mes: 12, dia: "2", categoria: "Salário", descricao: "1/2", entrada: 2290.00, saida: 0 }
+      ],
+      economias: [
+        { id: 101, ano: 2026, mes: 1, dia: "10", tipo: "Fundo de emergência", descricao: "aporte jan", aporte: 927.00, resgate: 300.00, saldoAnterior: 0 },
+        { id: 102, ano: 2026, mes: 3, dia: "15", tipo: "Resgate Fundo", descricao: "resgate mar", aporte: 0, resgate: 2150.00, saldoAnterior: 0 },
+        { id: 103, ano: 2026, mes: 4, dia: "10", tipo: "Fundo de emergência", descricao: "aporte/resgate abr", aporte: 660.00, resgate: 1190.00, saldoAnterior: 0 },
+        { id: 104, ano: 2026, mes: 5, dia: "22", tipo: "Fundo de emergência", descricao: "diferença investimento", aporte: 23.78, resgate: 0, saldoAnterior: 0 },
+        { id: 105, ano: 2026, mes: 6, dia: "10", tipo: "Fundo de emergência", descricao: "c6 bank", aporte: 3190.00, resgate: 0, saldoAnterior: 0 },
+        { id: 106, ano: 2026, mes: 7, dia: "3", tipo: "Resgate Fundo", descricao: "c6 pagamento cartao", aporte: 0, resgate: 4669.01, saldoAnterior: 15264.44 },
+        { id: 107, ano: 2026, mes: 8, dia: "18", tipo: "Saldo Anterior", descricao: "rendimento jul", aporte: 0, resgate: 0, saldoAnterior: 130.78 },
+        { id: 108, ano: 2026, mes: 9, dia: "18", tipo: "Saldo Anterior", descricao: "rendimento ago", aporte: 0, resgate: 0, saldoAnterior: 145.40 },
+        { id: 109, ano: 2026, mes: 10, dia: "20", tipo: "Saldo Anterior", descricao: "rendimento set", aporte: 0, resgate: 0, saldoAnterior: 134.70 },
+        { id: 110, ano: 2026, mes: 11, dia: "18", tipo: "Fundo de emergência", descricao: "aporte nov + rend", aporte: 2000.00, resgate: 0, saldoAnterior: 136.44 }
+      ],
+      vendas: [
+        { id: 201, ano: 2026, mes: 6, dia: "9", item: "nintendo", descricao: "venda extra", valor: 1500.00 },
+        { id: 202, ano: 2026, mes: 6, dia: "9", item: "violão", descricao: "venda extra", valor: 100.00 }
+      ]
+    };
+
+    let estado = carregarEstado();
+
+    function carregarEstado() {
+      try {
+        const bruto = localStorage.getItem(CHAVE_STORAGE);
+        if (bruto) {
+          const parsed = JSON.parse(bruto);
+          if (parsed && Array.isArray(parsed.lancamentos) && Array.isArray(parsed.economias) && Array.isArray(parsed.vendas)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      salvarEstado(ESTADO_INICIAL);
+      return JSON.parse(JSON.stringify(ESTADO_INICIAL));
+    }
+
+    function salvarEstado(dados = estado) {
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
+    }
+
+    function parseValor(texto) {
+      if (!texto) return 0;
+      const limpo = String(texto).replace(/R\$/gi, "").replace(/\s+/g, "").replace(/\./g, "").replace(",", ".");
+      const num = parseFloat(limpo);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function mapearGrupoDespesa(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (["aluguel", "energia", "água", "agua", "telefone", "armazém/fruteira/açougue", "internet", "gás", "gas", "mercado", "padaria", "marmitas", "reparos domesticos", "comida"].includes(c)) {
+        return "DESPESAS/CASA";
+      }
+      if (["combustivel", "combustível", "passagens"].includes(c)) return "TRANSPORTE";
+      if (["iptu", "ipva", "taxas e juros"].includes(c)) return "IMPOSTOS/TAXAS";
+      if (["lanches", "compras on-line", "vestuario", "vestuário", "calçados", "presente", "assinatura", "cosmeticos", "cosméticos", "eventos", "comprinhas", "lembrancinhas"].includes(c)) {
+        return "LAZER";
+      }
+      if (["consulta médica", "consulta medica", "farmácia", "farmacia", "veterinário", "veterinario", "exames", "animais/petshoop"].includes(c)) {
+        return "SAÚDE";
+      }
+      if (["reparos/manutenção veiculos", "reparos/manutencao veiculos", "conserto de bens", "investimento em bens"].includes(c)) {
+        return "MANUTENÇÃO/BENS";
+      }
+      if (["acomodações", "acomodacoes"].includes(c)) return "FÉRIAS/VIAGENS";
+      return cat || "OUTROS";
+    }
+
+    function trocarAba(nome) {
+      document.querySelectorAll(".aba-btn").forEach(btn => {
+        btn.classList.toggle("ativa", btn.dataset.aba === nome);
+      });
+      document.querySelectorAll(".secao-aba").forEach(sec => {
+        sec.classList.toggle("ativa", sec.id === "aba-" + nome);
+      });
+      atualizarTudo();
+    }
+
+    function preencherCategorias() {
+      const selForm = document.getElementById("lancCategoria");
+      const selFiltro = document.getElementById("fLancCat");
+      const todas = [...new Set([...CATEGORIAS, ...estado.lancamentos.map(l => l.categoria).filter(Boolean)])];
+
+      selForm.innerHTML = "";
+      selFiltro.innerHTML = '<option value="TODAS">Todas</option>';
+      todas.forEach(cat => {
+        selForm.add(new Option(cat, cat));
+        selFiltro.add(new Option(cat, cat));
+      });
+    }
+
+    function preencherAnosSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      const atual = sel.value;
+      const todosAnos = [
+        2026,
+        ...estado.lancamentos.map(x => Number(x.ano)),
+        ...estado.economias.map(x => Number(x.ano)),
+        ...estado.vendas.map(x => Number(x.ano))
+      ].filter(Boolean);
+      const unicos = [...new Set(todosAnos)].sort((a, b) => a - b);
+
+      sel.innerHTML = '<option value="TODOS">Todos os anos</option>';
+      unicos.forEach(ano => sel.add(new Option(String(ano), String(ano))));
+      if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
+    }
+
+    function adicionarLancamento(e) {
+      e.preventDefault();
+      estado.lancamentos.push({
+        id: Date.now() + Math.random(),
+        ano: Number(document.getElementById("lancAno").value),
+        mes: Number(document.getElementById("lancMes").value),
+        dia: document.getElementById("lancDia").value.trim(),
+        categoria: document.getElementById("lancCategoria").value,
+        descricao: document.getElementById("lancDescricao").value.trim(),
+        entrada: parseValor(document.getElementById("lancEntrada").value),
+        saida: parseValor(document.getElementById("lancSaida").value)
+      });
+      salvarEstado();
+      document.getElementById("lancDescricao").value = "";
+      document.getElementById("lancEntrada").value = "";
+      document.getElementById("lancSaida").value = "";
+      atualizarTudo();
+    }
+
+    function apagarItem(listaNome, id) {
+      estado[listaNome] = estado[listaNome].filter(x => x.id !== id);
+      salvarEstado();
+      atualizarTudo();
+    }
+
+    function limparFiltrosLanc() {
+      document.getElementById("fLancAno").value = "TODOS";
+      document.getElementById("fLancMes").value = "TODOS";
+      document.getElementById("fLancDia").value = "";
+      document.getElementById("fLancCat").value = "TODAS";
+      document.getElementById("fLancBusca").value = "";
+      renderLancamentos();
+    }
+
+    function renderLancamentos() {
+      const fAno = document.getElementById("fLancAno").value;
+      const fMes = document.getElementById("fLancMes").value;
+      const fDia = document.getElementById("fLancDia").value.trim().toLowerCase();
+      const fCat = document.getElementById("fLancCat").value;
+      const fBusca = document.getElementById("fLancBusca").value.trim().toLowerCase();
+
+      const lista = estado.lancamentos.filter(item => {
+        if (fAno !== "TODOS" && String(item.ano) !== fAno) return false;
+        if (fMes !== "TODOS" && String(item.mes) !== fMes) return false;
+        if (fDia && String(item.dia).toLowerCase() !== fDia) return false;
+        if (fCat !== "TODAS" && item.categoria !== fCat) return false;
+        if (fBusca && !String(item.descricao || "").toLowerCase().includes(fBusca)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("tbodyLanc");
+      tbody.innerHTML = "";
+      let ent = 0, sai = 0;
+
+      lista.forEach(item => {
+        ent += Number(item.entrada || 0);
+        sai += Number(item.saida || 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center">${item.dia} (${item.mes}/${item.ano})</td>
+          <td>${item.categoria || ""}</td>
+          <td class="col-desc-td">${item.descricao || ""}</td>
+          <td class="num">${item.entrada ? formatarMoeda(item.entrada) : ""}</td>
+          <td class="num">${item.saida ? formatarMoeda(item.saida) : ""}</td>
+          <td style="text-align:center"><button type="button" class="perigo" onclick="apagarItem('lancamentos', ${item.id})">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const res = ent - sai;
+      document.getElementById("lancEntradas").textContent = formatarMoeda(ent);
+      document.getElementById("lancSaidas").textContent = formatarMoeda(sai);
+      const resEl = document.getElementById("lancResultado");
+      resEl.textContent = formatarMoeda(res);
+      resEl.className = res >= 0 ? "entrada-cor" : "saida-cor";
+      document.getElementById("lancQtd").textContent = String(lista.length);
+      document.getElementById("rodapeLancEnt").textContent = formatarMoeda(ent);
+      document.getElementById("rodapeLancSai").textContent = formatarMoeda(sai);
+    }
+
+    function adicionarEconomia(e) {
+      e.preventDefault();
+      estado.economias.push({
+        id: Date.now() + Math.random(),
+        ano: Number(document.getElementById("ecoAno").value),
+        mes: Number(document.getElementById("ecoMes").value),
+        dia: document.getElementById("ecoDia").value.trim(),
+        tipo: document.getElementById("ecoTipo").value.trim(),
+        descricao: document.getElementById("ecoDesc").value.trim(),
+        aporte: parseValor(document.getElementById("ecoAporte").value),
+        resgate: parseValor(document.getElementById("ecoResgate").value),
+        saldoAnterior: 0
+      });
+      salvarEstado();
+      document.getElementById("ecoDesc").value = "";
+      document.getElementById("ecoAporte").value = "";
+      document.getElementById("ecoResgate").value = "";
+      atualizarTudo();
+    }
+
+    function calcularDadosMensaisEconomias(anoFiltro) {
+      const meses = {};
+      for (let m = 1; m <= 12; m++) {
+        meses[m] = { aporte: 0, resgate: 0, saldoAnterior: 0 };
+      }
+
+      estado.economias.forEach(item => {
+        if (anoFiltro !== "TODOS" && String(item.ano) !== anoFiltro) return;
+        const m = Number(item.mes) || 1;
+        if (!meses[m]) return;
+        meses[m].aporte += Number(item.aporte || 0);
+        meses[m].resgate += Number(item.resgate || 0);
+        meses[m].saldoAnterior += Number(item.saldoAnterior || 0);
+      });
+
+      estado.lancamentos.forEach(item => {
+        if (anoFiltro !== "TODOS" && String(item.ano) !== anoFiltro) return;
+        if (String(item.categoria || "").toLowerCase() === "saldo anterior") {
+          const m = Number(item.mes) || 1;
+          if (meses[m]) meses[m].saldoAnterior += Number(item.entrada || 0);
+        }
+      });
+
+      return meses;
+    }
+
+    function renderEconomias() {
+      const fAno = document.getElementById("fEcoAno").value;
+      const meta = parseValor(document.getElementById("ecoMetaMensal").value);
+      const porMes = calcularDadosMensaisEconomias(fAno);
+
+      const tbodyMensal = document.getElementById("tbodyEcoMensal");
+      const tfootMensal = document.getElementById("tfootEcoMensal");
+      tbodyMensal.innerHTML = "";
+
+      let acum = 0;
+      let totAporte = 0;
+      let totResgate = 0;
+      let totAnterior = 0;
+
+      for (let m = 1; m <= 12; m++) {
+        const d = porMes[m];
+        acum += d.aporte - d.resgate + d.saldoAnterior;
+        totAporte += d.aporte;
+        totResgate += d.resgate;
+        totAnterior += d.saldoAnterior;
+
+        let badgeHtml = '<span class="badge-status st-sem">Sem Investimento ⏸️</span>';
+        if (d.aporte > 0 && d.aporte >= meta) {
+          badgeHtml = '<span class="badge-status st-meta">Superou a Meta 🚀</span>';
+        } else if (d.aporte > 0 && d.aporte < meta) {
+          badgeHtml = '<span class="badge-status st-falta">Falta Investir ⚠️</span>';
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="eco-mes-cell">${NOMES_MESES[m]}</td>
+          <td class="num">${formatarMoeda(d.aporte)}</td>
+          <td class="num">${formatarMoeda(d.resgate)}</td>
+          <td class="num">${formatarMoeda(d.saldoAnterior)}</td>
+          <td class="num" style="font-weight:600">${formatarMoeda(acum)}</td>
+          <td style="text-align:center">${badgeHtml}</td>
+        `;
+        tbodyMensal.appendChild(tr);
+      }
+
+      const patrimonioOk = acum >= 0;
+      const statusTotalBadge = patrimonioOk
+        ? '<span class="badge-status st-patrimonio-ok">Patrimônio Positivo 📈</span>'
+        : '<span class="badge-status st-patrimonio-neg">Patrimônio Negativo 📉</span>';
+
+      tfootMensal.innerHTML = `
+        <tr class="eco-total-row">
+          <td style="text-align:center">Total</td>
+          <td class="num">${formatarMoeda(totAporte)}</td>
+          <td class="num">${formatarMoeda(totResgate)}</td>
+          <td class="num">${formatarMoeda(totAnterior)}</td>
+          <td class="num">${formatarMoeda(acum)}</td>
+          <td style="text-align:center">${statusTotalBadge}</td>
+        </tr>
+      `;
+
+      // Lista individual
+      const listaDetalhe = estado.economias.filter(item => {
+        if (fAno !== "TODOS" && String(item.ano) !== fAno) return false;
+        return true;
+      });
+
+      const tbodyEco = document.getElementById("tbodyEco");
+      tbodyEco.innerHTML = "";
+      listaDetalhe.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center">${item.dia} (${item.mes}/${item.ano})</td>
+          <td>${item.tipo || ""}</td>
+          <td class="col-desc-td">${item.descricao || ""}</td>
+          <td class="num">${item.aporte ? formatarMoeda(item.aporte) : ""}</td>
+          <td class="num">${item.resgate ? formatarMoeda(item.resgate) : ""}</td>
+          <td style="text-align:center"><button type="button" class="perigo" onclick="apagarItem('economias', ${item.id})">✕</button></td>
+        `;
+        tbodyEco.appendChild(tr);
+      });
+    }
+
+    function adicionarVenda(e) {
+      e.preventDefault();
+      estado.vendas.push({
+        id: Date.now() + Math.random(),
+        ano: Number(document.getElementById("venAno").value),
+        mes: Number(document.getElementById("venMes").value),
+        dia: document.getElementById("venDia").value.trim(),
+        item: document.getElementById("venItem").value.trim(),
+        descricao: document.getElementById("venDesc").value.trim(),
+        valor: parseValor(document.getElementById("venValor").value)
+      });
+      salvarEstado();
+      document.getElementById("venItem").value = "";
+      document.getElementById("venDesc").value = "";
+      document.getElementById("venValor").value = "";
+      atualizarTudo();
+    }
+
+    function renderVendas() {
+      const fAno = document.getElementById("fVenAno").value;
+      const fMes = document.getElementById("fVenMes").value;
+      const fDia = document.getElementById("fVenDia").value.trim().toLowerCase();
+
+      const lista = estado.vendas.filter(item => {
+        if (fAno !== "TODOS" && String(item.ano) !== fAno) return false;
+        if (fMes !== "TODOS" && String(item.mes) !== fMes) return false;
+        if (fDia && String(item.dia).toLowerCase() !== fDia) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("tbodyVen");
+      tbody.innerHTML = "";
+      let total = 0;
+
+      lista.forEach(item => {
+        total += Number(item.valor || 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center">${item.dia} (${item.mes}/${item.ano})</td>
+          <td>${item.item || ""}</td>
+          <td class="col-desc-td">${item.descricao || ""}</td>
+          <td class="num">${formatarMoeda(item.valor)}</td>
+          <td style="text-align:center"><button type="button" class="perigo" onclick="apagarItem('vendas', ${item.id})">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("venTotal").textContent = formatarMoeda(total);
+      document.getElementById("venQtd").textContent = String(lista.length);
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180.0;
+      return {
+        x: cx + (r * Math.cos(rad)),
+        y: cy + (r * Math.sin(rad))
+      };
+    }
+
+    function criarFatiaPizza(cx, cy, r, startAngle, endAngle, cor) {
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArcFlag = (endAngle - startAngle) <= 180 ? "0" : "1";
+      return `<path d="M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y} Z" fill="${cor}" stroke="#000" stroke-width="1" />`;
+    }
+
+    function desenharPizza(grupos) {
+      const container = document.getElementById("graficoPizza");
+      const entradas = Object.entries(grupos).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const total = entradas.reduce((acc, [, v]) => acc + v, 0);
+
+      if (!total) {
+        container.innerHTML = '<div style="padding:36px;text-align:center;color:#595966">Sem despesas no filtro selecionado.</div>';
+        return;
+      }
+
+      const cx = 115, cy = 115, r = 95;
+      let anguloAtual = 0;
+      let paths = "";
+      let rotulos = "";
+      let legenda = "";
+
+      entradas.forEach(([nome, valor], idx) => {
+        const cor = CORES_PIZZA[idx % CORES_PIZZA.length];
+        const perc = (valor / total) * 100;
+        const sweep = (valor / total) * 360;
+        const start = anguloAtual;
+        const end = anguloAtual + sweep;
+
+        if (entradas.length === 1) {
+          paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${cor}" stroke="#000" stroke-width="1" />`;
+        } else {
+          paths += criarFatiaPizza(cx, cy, r, start, end, cor);
+        }
+
+        if (perc >= 4) {
+          const meio = start + sweep / 2;
+          const pos = polarToCartesian(cx, cy, r * 0.62, meio);
+          rotulos += `<text x="${pos.x}" y="${pos.y}" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${perc.toFixed(1).replace(".", ",")}%</text>`;
+        }
+
+        legenda += `
+          <div class="legenda-item">
+            <span class="cor-quadrado" style="background:${cor}"></span>
+            <span>${nome} (${perc.toFixed(1).replace(".", ",")}% — ${formatarMoeda(valor)})</span>
+          </div>
+        `;
+        anguloAtual = end;
+      });
+
+      container.innerHTML = `
+        <div class="pizza-layout">
+          <svg width="230" height="230" viewBox="0 0 230 230">
+            ${paths}
+            ${rotulos}
+          </svg>
+          <div class="legenda-pizza">${legenda}</div>
+        </div>
+      `;
+    }
+
+    function desenharLinhaReceitaDespesa(porMes) {
+      const container = document.getElementById("graficoLinha");
+      const w = 520, h = 230;
+      const padL = 68, padR = 16, padT = 16, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      let maxVal = 100;
+      for (let m = 1; m <= 12; m++) {
+        maxVal = Math.max(maxVal, porMes[m].renda, porMes[m].despesas);
+      }
+      maxVal = maxVal * 1.1;
+
+      const pontoX = (m) => padL + ((m - 1) / 11) * plotW;
+      const pontoY = (v) => padT + plotH - (v / maxVal) * plotH;
+
+      let grade = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxVal / 4) * i;
+        const y = padT + plotH - (i / 4) * plotH;
+        grade += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#cbd5e1" stroke-width="1" />`;
+        grade += `<text x="${padL - 6}" y="${y + 4}" fill="#595966" font-size="10" text-anchor="end">R$ ${Math.round(val).toLocaleString("pt-BR")}</text>`;
+      }
+
+      let labelsX = "";
+      const ptsRenda = [];
+      const ptsDesp = [];
+
+      for (let m = 1; m <= 12; m++) {
+        const x = pontoX(m);
+        labelsX += `<text x="${x}" y="${padT + plotH + 16}" fill="#595966" font-size="10" text-anchor="middle">${NOMES_MESES[m]}</text>`;
+        ptsRenda.push(`${x},${pontoY(porMes[m].renda)}`);
+        ptsDesp.push(`${x},${pontoY(porMes[m].despesas)}`);
+      }
+
+      container.innerHTML = `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          ${grade}
+          ${labelsX}
+          <polyline fill="none" stroke="#3ec08a" stroke-width="2.5" points="${ptsRenda.join(" ")}" />
+          <polyline fill="none" stroke="#ff859a" stroke-width="2.5" points="${ptsDesp.join(" ")}" />
+          <rect x="${w / 2 - 75}" y="${h - 12}" width="10" height="4" fill="#3ec08a" />
+          <text x="${w / 2 - 60}" y="${h - 8}" fill="#191919" font-size="11">Renda</text>
+          <rect x="${w / 2 + 10}" y="${h - 12}" width="10" height="4" fill="#ff859a" />
+          <text x="${w / 2 + 25}" y="${h - 8}" fill="#191919" font-size="11">Despesas</text>
+        </svg>
+      `;
+    }
+
+    function desenharColunasEconomias(porMesEco) {
+      const container = document.getElementById("graficoBarrasEco");
+      const w = 540, h = 230;
+      const padL = 68, padR = 16, padT = 16, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      let maxVal = 100;
+      for (let m = 1; m <= 12; m++) {
+        maxVal = Math.max(maxVal, porMesEco[m].aporte, porMesEco[m].resgate);
+      }
+      maxVal = maxVal * 1.15;
+
+      const passo = plotW / 12;
+      const barW = Math.min(14, passo * 0.32);
+
+      let grade = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxVal / 4) * i;
+        const y = padT + plotH - (i / 4) * plotH;
+        grade += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#cbd5e1" stroke-width="1" />`;
+        grade += `<text x="${padL - 6}" y="${y + 4}" fill="#595966" font-size="10" text-anchor="end">R$ ${Math.round(val).toLocaleString("pt-BR")}</text>`;
+      }
+
+      let barras = "";
+      for (let m = 1; m <= 12; m++) {
+        const centro = padL + (m - 0.5) * passo;
+        const hAp = (porMesEco[m].aporte / maxVal) * plotH;
+        const hRe = (porMesEco[m].resgate / maxVal) * plotH;
+
+        barras += `<rect x="${centro - barW - 1}" y="${padT + plotH - hAp}" width="${barW}" height="${hAp}" fill="#2d8c56" />`;
+        barras += `<rect x="${centro + 1}" y="${padT + plotH - hRe}" width="${barW}" height="${hRe}" fill="#d84242" />`;
+        barras += `<text x="${centro}" y="${padT + plotH + 16}" fill="#595966" font-size="10" text-anchor="middle">${NOMES_MESES[m]}</text>`;
+      }
+
+      container.innerHTML = `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          ${grade}
+          ${barras}
+          <rect x="${w / 2 - 95}" y="${h - 12}" width="10" height="8" fill="#2d8c56" />
+          <text x="${w / 2 - 80}" y="${h - 5}" fill="#191919" font-size="11">Aportes</text>
+          <rect x="${w / 2 + 5}" y="${h - 12}" width="10" height="8" fill="#d84242" />
+          <text x="${w / 2 + 20}" y="${h - 5}" fill="#191919" font-size="11">Resgates/Saídas</text>
+        </svg>
+      `;
+    }
+
+    function renderDashboard() {
+      const fAno = document.getElementById("dashAno").value;
+      const fMes = document.getElementById("dashMes").value;
+
+      const lancFiltrados = estado.lancamentos.filter(item => {
+        if (fAno !== "TODOS" && String(item.ano) !== fAno) return false;
+        if (fMes !== "TODOS" && String(item.mes) !== fMes) return false;
+        return true;
+      });
+
+      const ecoFiltrados = estado.economias.filter(item => {
+        if (fAno !== "TODOS" && String(item.ano) !== fAno) return false;
+        if (fMes !== "TODOS" && String(item.mes) !== fMes) return false;
+        return true;
+      });
+
+      let renda = 0, despesas = 0, saldoAnterior = 0;
+      const gruposDesp = {};
+      const porMes = {};
+      for (let m = 1; m <= 12; m++) porMes[m] = { renda: 0, despesas: 0 };
+
+      lancFiltrados.forEach(item => {
+        const eVal = Number(item.entrada || 0);
+        const sVal = Number(item.saida || 0);
+        renda += eVal;
+        despesas += sVal;
+
+        if (String(item.categoria || "").toLowerCase() === "saldo anterior") {
+          saldoAnterior += eVal;
+        }
+
+        if (sVal > 0) {
+          const grupo = mapearGrupoDespesa(item.categoria);
+          gruposDesp[grupo] = (gruposDesp[grupo] || 0) + sVal;
+        }
+
+        const mesNum = Number(item.mes) || 1;
+        if (porMes[mesNum]) {
+          porMes[mesNum].renda += eVal;
+          porMes[mesNum].despesas += sVal;
+        }
+      });
+
+      let totalAportado = 0, totalResgatado = 0;
+      const porMesEco = {};
+      for (let m = 1; m <= 12; m++) porMesEco[m] = { aporte: 0, resgate: 0 };
+
+      ecoFiltrados.forEach(item => {
+        const ap = Number(item.aporte || 0);
+        const re = Number(item.resgate || 0);
+        saldoAnterior += Number(item.saldoAnterior || 0);
+        totalAportado += ap;
+        totalResgatado += re;
+        const mesNum = Number(item.mes) || 1;
+        if (porMesEco[mesNum]) {
+          porMesEco[mesNum].aporte += ap;
+          porMesEco[mesNum].resgate += re;
+        }
+      });
+
+      const resLiq = renda - despesas;
+      const saldoConsolidado = saldoAnterior + totalAportado - totalResgatado;
+
+      document.getElementById("dashRenda").textContent = formatarMoeda(renda);
+      document.getElementById("dashDespesas").textContent = formatarMoeda(despesas);
+      document.getElementById("dashResultado").textContent = formatarMoeda(resLiq);
+
+      document.getElementById("dashEcoAnterior").textContent = formatarMoeda(saldoAnterior);
+      document.getElementById("dashEcoConsolidado").textContent = formatarMoeda(saldoConsolidado);
+      document.getElementById("dashEcoAportado").textContent = formatarMoeda(totalAportado);
+      document.getElementById("dashEcoResgatado").textContent = formatarMoeda(totalResgatado);
+
+      const statusEl = document.getElementById("dashEcoStatus");
+      if (totalResgatado > totalAportado) {
+        statusEl.textContent = "🟡 Atenção: Resgates > Aportes | Patrimônio " + (saldoConsolidado >= 0 ? "Positivo 📈" : "Negativo 📉");
+      } else {
+        statusEl.textContent = "🟢 Bom ritmo: Aportes >= Resgates | Patrimônio " + (saldoConsolidado >= 0 ? "Positivo 📈" : "Negativo 📉");
+      }
+
+      desenharLinhaReceitaDespesa(porMes);
+      desenharPizza(gruposDesp);
+      desenharColunasEconomias(porMesEco);
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "financeiro_completo_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const dados = JSON.parse(reader.result);
+          if (dados && Array.isArray(dados.lancamentos)) {
+            estado = {
+              lancamentos: dados.lancamentos,
+              economias: Array.isArray(dados.economias) ? dados.economias : [],
+              vendas: Array.isArray(dados.vendas) ? dados.vendas : []
+            };
+            salvarEstado();
+            atualizarTudo();
+          } else {
+            alert("JSON não contém a estrutura esperada.");
+          }
+        } catch (err) {
+          alert("Ficheiro JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function atualizarTudo() {
+      preencherCategorias();
+      preencherAnosSelect("fLancAno");
+      preencherAnosSelect("dashAno");
+      preencherAnosSelect("fEcoAno");
+      preencherAnosSelect("fVenAno");
+      renderLancamentos();
+      renderDashboard();
+      renderEconomias();
+      renderVendas();
+    }
+
+    atualizarTudo();
+  </script>
+</body>
+</html>
